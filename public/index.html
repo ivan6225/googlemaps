@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Narastudio Prospector</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --teal: #1D9E75;
+      --teal-dark: #178a63;
+      --teal-light: #e6f7f2;
+      --sidebar: #111827;
+      --sidebar-hover: #1f2937;
+      --bg: #f0f4f8;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --green: #16a34a;
+      --blue: #2563eb;
+      --purple: #7c3aed;
+      --orange: #ea580c;
+      --gray: #6b7280;
+      --red: #dc2626;
+      --amber: #d97706;
+      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -1px rgba(0,0,0,.06);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      font-size: 14px;
+    }
+
+    /* ───── SIDEBAR ───── */
+    .sidebar {
+      width: 220px;
+      min-width: 220px;
+      background: var(--sidebar);
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+    }
+
+    .sidebar-logo {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid #1f2937;
+    }
+
+    .logo-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--teal);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-icon svg { width: 20px; height: 20px; fill: white; }
+
+    .logo-text { line-height: 1.2; }
+    .logo-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: white;
+      letter-spacing: -0.3px;
+    }
+    .logo-sub {
+      font-size: 10px;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .sidebar-nav {
+      padding: 16px 12px;
+      flex: 1;
+    }
+
+    .nav-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #4b5563;
+      padding: 0 8px;
+      margin-bottom: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 6px;
+      color: #9ca3af;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 13px;
+      margin-bottom: 2px;
+      text-decoration: none;
+    }
+
+    .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .nav-item:hover { background: var(--sidebar-hover); color: #e5e7eb; }
+    .nav-item.active { background: rgba(29,158,117,.15); color: var(--teal); }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid #1f2937;
+    }
+
+    .sidebar-footer p { font-size: 11px; color: #4b5563; }
+    .sidebar-footer span { color: var(--teal); }
+
+    /* ───── MAIN ───── */
+    .main {
+      margin-left: 220px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+    .content { padding: 24px 28px; flex: 1; }
+
+    /* ───── CARDS ───── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+    }
+
+    /* ───── SEARCH FORM ───── */
+    .search-card { margin-bottom: 20px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 140px auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 12px; font-weight: 500; color: var(--muted); }
+
+    input[type="text"], input[type="number"] {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(29,158,117,.12);
+      background: white;
+    }
+
+    /* ───── BUTTONS ───── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .btn-primary {
+      background: var(--teal);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .btn-ghost:hover { background: var(--bg); color: var(--text); }
+
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .btn-ai {
+      background: #f5f3ff;
+      color: #6d28d9;
+      border: 1px solid #ddd6fe;
+      font-size: 12px;
+      padding: 5px 10px;
+    }
+    .btn-ai:hover { background: #ede9fe; }
+    .btn-ai:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ───── STATS BAR ───── */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stat-icon svg { width: 20px; height: 20px; }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); }
+
+    /* ───── FILTER BAR ───── */
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-group label { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+    select {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 28px 6px 10px;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 8px center;
+      appearance: none;
+      cursor: pointer;
+      outline: none;
+    }
+
+    select:focus { border-color: var(--teal); }
+
+    .divider { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .toggle {
+      width: 36px;
+      height: 20px;
+      background: #cbd5e1;
+      border-radius: 10px;
+      position: relative;
+      transition: background 0.2s;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: white;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: left 0.2s;
+      box-shadow: 0 1px 2px rgba(0,0,0,.2);
+    }
+
+    .toggle.on { background: var(--teal); }
+    .toggle.on::after { left: 19px; }
+
+    .filter-spacer { flex: 1; }
+
+    /* ───── TABLE ───── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .table-head-row {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fafafa;
+    }
+
+    .results-count {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: #fafafa;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.1s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr.pitch-row:hover { background: var(--surface); }
+
+    td {
+      padding: 11px 14px;
+      vertical-align: top;
+    }
+
+    .td-name { font-weight: 600; font-size: 13px; color: var(--text); }
+    .td-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .td-category {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .td-address {
+      font-size: 12px;
+      color: var(--muted);
+      max-width: 180px;
+      line-height: 1.4;
+    }
+
+    .td-phone { font-size: 13px; white-space: nowrap; }
+
+    .rating-stars {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .star { color: #f59e0b; font-size: 13px; }
+    .review-count { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* ───── BADGES ───── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .badge-green  { background: #dcfce7; color: #15803d; }
+    .badge-green .badge-dot { background: #16a34a; }
+
+    .badge-blue   { background: #dbeafe; color: #1d4ed8; }
+    .badge-blue .badge-dot { background: #2563eb; }
+
+    .badge-purple { background: #f3e8ff; color: #6d28d9; }
+    .badge-purple .badge-dot { background: #7c3aed; }
+
+    .badge-orange { background: #ffedd5; color: #c2410c; }
+    .badge-orange .badge-dot { background: #ea580c; }
+
+    .badge-gray   { background: #f3f4f6; color: #4b5563; }
+    .badge-gray .badge-dot { background: #9ca3af; }
+
+    /* ───── SCORE BADGE ───── */
+    .score-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .score-green  { background: #dcfce7; color: #15803d; }
+    .score-amber  { background: #fef3c7; color: #92400e; }
+    .score-red    { background: #fee2e2; color: #991b1b; }
+
+    /* ───── ACTIONS COLUMN ───── */
+    .actions-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 120px;
+    }
+
+    .ai-result {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* ───── PITCH ROW ───── */
+    .pitch-row td {
+      background: #fafbff;
+      padding: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pitch-inner {
+      padding: 14px 18px 14px 60px;
+    }
+
+    .pitch-reason {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-style: italic;
+    }
+
+    .pitch-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .pitch-text {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+      white-space: pre-wrap;
+      margin-bottom: 10px;
+    }
+
+    /* ───── MAPS BUTTON ───── */
+    a.btn-maps {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+
+    a.btn-maps:hover { background: #dbeafe; }
+    a.btn-maps svg { width: 13px; height: 13px; }
+
+    /* ───── EMPTY STATE ───── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state svg { width: 48px; height: 48px; opacity: 0.3; margin-bottom: 12px; }
+    .empty-state h3 { font-size: 15px; margin-bottom: 6px; color: var(--text); }
+    .empty-state p { font-size: 13px; }
+
+    /* ───── LOADING OVERLAY ───── */
+    #loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17,24,39,.65);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #loading-overlay.show { display: flex; }
+
+    .loading-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 36px 48px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      min-width: 320px;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid var(--border);
+      border-top-color: var(--teal);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 18px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    #loading-status {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .progress-dots span {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+      margin: 0 3px;
+      animation: bounce 1.4s infinite ease-in-out both;
+    }
+
+    .progress-dots span:nth-child(1) { animation-delay: -0.32s; }
+    .progress-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
+      40%           { transform: scale(1); opacity: 1; }
+    }
+
+    /* ───── TOAST ───── */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: var(--shadow-md);
+      z-index: 300;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.25s;
+    }
+
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.success { border-left: 3px solid var(--teal); }
+    #toast.error { border-left: 3px solid var(--red); }
+
+    /* ───── MISC ───── */
+    .hidden { display: none !important; }
+
+    .inline-spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(109,40,217,.3);
+      border-top-color: #6d28d9;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="logo-text">
+        <div class="logo-name">Narastudio</div>
+        <div class="logo-sub">Prospector</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Herramientas</div>
+    <a class="nav-item active" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Búsqueda
+    </a>
+    <a class="nav-item" href="#" onclick="exportCSV(); return false;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Exportar CSV
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <p>Powered by <span>Apify</span> + <span>Claude</span></p>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <h1>Generador de Prospectos</h1>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary btn-sm" onclick="exportCSV()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar CSV
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- SEARCH FORM -->
+    <div class="card search-card">
+      <div class="card-title">Nueva búsqueda</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Categoría de negocio</label>
+          <input type="text" id="inp-category" value="salón de eventos" placeholder="ej. restaurante, salón de belleza…" />
+        </div>
+        <div class="form-group">
+          <label>Ciudad / Zona</label>
+          <input type="text" id="inp-city" value="Xalapa, Veracruz, Mexico" />
+        </div>
+        <div class="form-group">
+          <label>Máx. resultados</label>
+          <input type="number" id="inp-max" value="30" min="1" max="200" />
+        </div>
+        <div class="form-group">
+          <label>&nbsp;</label>
+          <button class="btn btn-primary" id="btn-search" onclick="startSearch()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            Buscar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS BAR -->
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f0fdf4;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        </div>
+        <div>
+          <div class="stat-value" id="stat-total">—</div>
+          <div class="stat-label">Total encontrados</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#eff6ff;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div>
+          <div class="stat-value" id="stat-prospects">—</div>
+          <div class="stat-label">Total prospectos</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f0fdf4;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+        </div>
+        <div>
+          <div class="stat-value" id="stat-noweb">—</div>
+          <div class="stat-label">Sin sitio web</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fdf4ff;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </div>
+        <div>
+          <div class="stat-value" id="stat-social">—</div>
+          <div class="stat-label">Solo redes sociales</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar" id="filter-bar">
+      <div class="filter-group">
+        <label>Filtrar:</label>
+        <select id="sel-filter" onchange="applyFilters()">
+          <option value="all">Todos los prospectos</option>
+          <option value="sin-web">Sin sitio web</option>
+          <option value="facebook">Solo Facebook</option>
+          <option value="instagram">Solo Instagram</option>
+          <option value="directorio">Directorio</option>
+        </select>
+      </div>
+      <div class="divider"></div>
+      <div class="filter-group">
+        <label>Ordenar:</label>
+        <select id="sel-sort" onchange="applyFilters()">
+          <option value="reviews">Más reseñas</option>
+          <option value="rating">Mayor calificación</option>
+          <option value="name">Nombre A-Z</option>
+        </select>
+      </div>
+      <div class="divider"></div>
+      <label class="toggle-label">
+        <div class="toggle" id="toggle-web" onclick="toggleWebsites()"></div>
+        Mostrar con sitio web
+      </label>
+      <div class="filter-spacer"></div>
+      <span class="results-count" id="filter-count"></span>
+    </div>
+
+    <!-- RESULTS TABLE -->
+    <div class="table-wrap" id="table-wrap">
+      <div class="empty-state" id="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <h3>Sin resultados aún</h3>
+        <p>Ingresa una categoría y ciudad para empezar a buscar prospectos.</p>
+      </div>
+      <table id="results-table" class="hidden">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Negocio</th>
+            <th>Categoría</th>
+            <th>Dirección</th>
+            <th>Teléfono</th>
+            <th>Calificación</th>
+            <th>Presencia web</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+    </div>
+
+  </div><!-- .content -->
+</div><!-- .main -->
+
+<!-- LOADING OVERLAY -->
+<div id="loading-overlay">
+  <div class="loading-card">
+    <div class="spinner"></div>
+    <div class="loading-title">Buscando negocios…</div>
+    <div id="loading-status">Iniciando búsqueda en Google Maps</div>
+    <div class="progress-dots">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+let allData = [];       // raw Apify items
+let prospects = [];     // classified items (all non-gray + gray)
+let showWebsites = false;
+let pollTimer = null;
+
+// ─── Website Classification ───────────────────────────────────────────────────
+function classifyWebsite(website) {
+  if (!website || website.trim() === '') {
+    return { status: 'sin-web', label: 'Sin sitio web', badgeClass: 'badge-green' };
+  }
+  const url = website.toLowerCase();
+  if (url.includes('facebook.com') || url.includes('fb.com')) {
+    return { status: 'facebook', label: 'Solo Facebook', badgeClass: 'badge-blue' };
+  }
+  if (url.includes('instagram.com')) {
+    return { status: 'instagram', label: 'Solo Instagram', badgeClass: 'badge-purple' };
+  }
+  if (url.includes('yelp.com') || url.includes('tripadvisor.com') || url.includes('tripadvisor.com.mx')) {
+    return { status: 'directorio', label: 'Directorio', badgeClass: 'badge-orange' };
+  }
+  return { status: 'tiene-web', label: 'Tiene sitio web', badgeClass: 'badge-gray' };
+}
+
+// ─── Map Apify item to our schema ─────────────────────────────────────────────
+function mapItem(item, idx) {
+  const web = classifyWebsite(item.website);
+  return {
+    id: idx,
+    name: item.title || item.name || 'Sin nombre',
+    category: item.categoryName || (item.categories && item.categories[0]) || '—',
+    address: item.address || item.street || '—',
+    phone: item.phone || '—',
+    rating: item.totalScore || item.rating || null,
+    reviews: item.reviewsCount || item.reviewCount || 0,
+    website: item.website || '',
+    mapsUrl: item.url || item.link || '#',
+    websiteStatus: web.label,
+    websiteStatusKey: web.status,
+    badgeClass: web.badgeClass,
+    aiScore: null,
+    aiReason: null,
+    aiPitch: null,
+    aiLoading: false,
+  };
+}
+
+// ─── Search / Apify Flow ──────────────────────────────────────────────────────
+async function startSearch() {
+  const category = document.getElementById('inp-category').value.trim();
+  const city = document.getElementById('inp-city').value.trim();
+  const maxResults = parseInt(document.getElementById('inp-max').value, 10) || 30;
+
+  if (!category || !city) {
+    showToast('Completa la categoría y ciudad.', 'error');
+    return;
+  }
+
+  // Reset
+  allData = [];
+  prospects = [];
+  clearTable();
+  updateStats();
+  setLoading(true, 'Iniciando búsqueda en Google Maps…');
+
+  document.getElementById('btn-search').disabled = true;
+
+  try {
+    const res = await fetch('/api/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ category, city, maxResults }),
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error || 'Error al iniciar búsqueda');
+    }
+
+    const { runId, datasetId } = await res.json();
+    setLoading(true, 'Buscando en Google Maps, esto puede tomar un momento…');
+    pollRun(runId, datasetId);
+
+  } catch (err) {
+    setLoading(false);
+    showToast(err.message, 'error');
+    document.getElementById('btn-search').disabled = false;
+  }
+}
+
+async function pollRun(runId, datasetId) {
+  let dots = 0;
+  const dotMsgs = [
+    'Rastreando Google Maps',
+    'Recopilando información de negocios',
+    'Procesando resultados',
+    'Casi listo…',
+  ];
+
+  async function doPoll() {
+    try {
+      const res = await fetch(`/api/run/${runId}`);
+      const data = await res.json();
+
+      if (data.error) throw new Error(data.error);
+
+      const count = data.itemCount;
+      const dotMsg = dotMsgs[dots % dotMsgs.length];
+      dots++;
+      setLoadingStatus(`${dotMsg} — ${count} negocio${count !== 1 ? 's' : ''} encontrado${count !== 1 ? 's' : ''}`);
+
+      if (data.status === 'SUCCEEDED') {
+        setLoadingStatus('Descargando resultados…');
+        await fetchResults(data.datasetId || datasetId);
+        return;
+      }
+
+      if (['FAILED', 'ABORTED', 'TIMED-OUT', 'TIMING-OUT'].includes(data.status)) {
+        throw new Error(`La búsqueda terminó con estado: ${data.status}`);
+      }
+
+      pollTimer = setTimeout(doPoll, 5000);
+
+    } catch (err) {
+      setLoading(false);
+      showToast(err.message, 'error');
+      document.getElementById('btn-search').disabled = false;
+    }
+  }
+
+  doPoll();
+}
+
+async function fetchResults(datasetId) {
+  try {
+    const res = await fetch(`/api/results/${datasetId}`);
+    const items = await res.json();
+
+    if (!Array.isArray(items)) throw new Error('Respuesta inesperada de Apify');
+
+    allData = items;
+    prospects = items.map((item, i) => mapItem(item, i));
+
+    renderTable();
+    updateStats();
+    setLoading(false);
+    showToast(`✓ ${prospects.length} negocios cargados`, 'success');
+
+  } catch (err) {
+    setLoading(false);
+    showToast(err.message, 'error');
+  } finally {
+    document.getElementById('btn-search').disabled = false;
+  }
+}
+
+// ─── Render Table ─────────────────────────────────────────────────────────────
+function getFilteredSorted() {
+  const filter = document.getElementById('sel-filter').value;
+  const sort   = document.getElementById('sel-sort').value;
+
+  let rows = prospects.filter(p => {
+    if (!showWebsites && p.websiteStatusKey === 'tiene-web') return false;
+    if (filter === 'all') return p.websiteStatusKey !== 'tiene-web' || showWebsites;
+    if (filter === 'sin-web')    return p.websiteStatusKey === 'sin-web';
+    if (filter === 'facebook')   return p.websiteStatusKey === 'facebook';
+    if (filter === 'instagram')  return p.websiteStatusKey === 'instagram';
+    if (filter === 'directorio') return p.websiteStatusKey === 'directorio';
+    return true;
+  });
+
+  rows.sort((a, b) => {
+    if (sort === 'reviews') return (b.reviews || 0) - (a.reviews || 0);
+    if (sort === 'rating')  return (b.rating  || 0) - (a.rating  || 0);
+    if (sort === 'name')    return a.name.localeCompare(b.name);
+    return 0;
+  });
+
+  return rows;
+}
+
+function renderTable() {
+  const rows = getFilteredSorted();
+  const tbody = document.getElementById('results-body');
+
+  if (prospects.length === 0) {
+    document.getElementById('results-table').classList.add('hidden');
+    document.getElementById('empty-state').style.display = '';
+    document.getElementById('filter-count').textContent = '';
+    return;
+  }
+
+  document.getElementById('results-table').classList.remove('hidden');
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('filter-count').textContent =
+    `${rows.length} prospecto${rows.length !== 1 ? 's' : ''}`;
+
+  tbody.innerHTML = rows.map((p, i) => buildRow(p, i + 1)).join('');
+}
+
+function applyFilters() { renderTable(); }
+
+function buildRow(p, num) {
+  const ratingHtml = p.rating
+    ? `<div class="rating-stars"><span class="star">★</span>${p.rating.toFixed(1)}</div>
+       <div class="review-count">${p.reviews.toLocaleString()} reseñas</div>`
+    : '<div style="color:var(--muted);font-size:12px;">Sin calificación</div>';
+
+  const mapsBtn = p.mapsUrl && p.mapsUrl !== '#'
+    ? `<a href="${escHtml(p.mapsUrl)}" target="_blank" class="btn-maps">
+         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+         </svg>
+         Maps
+       </a>`
+    : '';
+
+  let aiSection = '';
+  if (p.aiLoading) {
+    aiSection = `<div style="font-size:12px;color:var(--muted);">
+      <span class="inline-spinner"></span> Analizando…
+    </div>`;
+  } else if (p.aiScore !== null) {
+    const cls = p.aiScore >= 8 ? 'score-green' : p.aiScore >= 5 ? 'score-amber' : 'score-red';
+    aiSection = `<div class="ai-result">
+      <span class="score-badge ${cls}">${p.aiScore}</span>
+      <button class="btn btn-ghost btn-sm" onclick="togglePitch(${p.id})">Ver pitch</button>
+    </div>`;
+  } else {
+    aiSection = `<button class="btn btn-ai" onclick="scoreWithAI(${p.id})">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;">
+        <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/>
+        <path d="M12 6v6l4 2"/>
+      </svg>
+      Calificar con IA
+    </button>`;
+  }
+
+  const pitchRow = (p.aiScore !== null) ? buildPitchRow(p) : '';
+
+  return `
+  <tr id="row-${p.id}">
+    <td style="color:var(--muted);font-size:12px;">${num}</td>
+    <td>
+      <div class="td-name">${escHtml(p.name)}</div>
+    </td>
+    <td class="td-category">${escHtml(p.category)}</td>
+    <td class="td-address">${escHtml(p.address)}</td>
+    <td class="td-phone">${escHtml(p.phone)}</td>
+    <td>${ratingHtml}</td>
+    <td>
+      <span class="badge ${p.badgeClass}">
+        <span class="badge-dot"></span>
+        ${escHtml(p.websiteStatus)}
+      </span>
+    </td>
+    <td>
+      <div class="actions-col">
+        ${mapsBtn}
+        ${aiSection}
+      </div>
+    </td>
+  </tr>
+  ${pitchRow}`;
+}
+
+function buildPitchRow(p) {
+  const cls = p.aiScore >= 8 ? 'score-green' : p.aiScore >= 5 ? 'score-amber' : 'score-red';
+  return `<tr class="pitch-row" id="pitch-${p.id}" style="display:none;">
+    <td colspan="8">
+      <div class="pitch-inner">
+        <div class="pitch-reason">
+          <span class="score-badge ${cls}" style="width:22px;height:22px;font-size:11px;display:inline-flex;margin-right:6px;">${p.aiScore}</span>
+          ${escHtml(p.aiReason || '')}
+        </div>
+        <div class="pitch-label">Mensaje sugerido</div>
+        <div class="pitch-text" id="pitch-text-${p.id}">${escHtml(p.aiPitch || '')}</div>
+        <button class="btn btn-secondary btn-sm" onclick="copyPitch(${p.id})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;">
+            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          Copiar mensaje
+        </button>
+      </div>
+    </td>
+  </tr>`;
+}
+
+// ─── AI Scoring ───────────────────────────────────────────────────────────────
+async function scoreWithAI(id) {
+  const p = prospects.find(x => x.id === id);
+  if (!p) return;
+
+  p.aiLoading = true;
+  reRenderRow(p);
+
+  try {
+    const res = await fetch('/api/score', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ business: p }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.error || 'Error al calificar');
+
+    p.aiScore  = data.score;
+    p.aiReason = data.reason;
+    p.aiPitch  = data.pitch;
+    p.aiLoading = false;
+    reRenderRow(p);
+
+  } catch (err) {
+    p.aiLoading = false;
+    reRenderRow(p);
+    showToast('Error al calificar: ' + err.message, 'error');
+  }
+}
+
+function reRenderRow(p) {
+  const rows = getFilteredSorted();
+  const num = rows.findIndex(r => r.id === p.id) + 1;
+
+  const rowEl = document.getElementById(`row-${p.id}`);
+  const pitchEl = document.getElementById(`pitch-${p.id}`);
+
+  if (rowEl) {
+    const temp = document.createElement('tbody');
+    temp.innerHTML = buildRow(p, num);
+    const newRow = temp.querySelector(`#row-${p.id}`);
+    const newPitch = temp.querySelector(`#pitch-${p.id}`);
+    rowEl.replaceWith(newRow);
+    if (pitchEl) pitchEl.remove();
+    if (newPitch) newRow.after(newPitch);
+  }
+}
+
+function togglePitch(id) {
+  const el = document.getElementById(`pitch-${id}`);
+  if (!el) return;
+  el.style.display = el.style.display === 'none' ? '' : 'none';
+}
+
+function copyPitch(id) {
+  const el = document.getElementById(`pitch-text-${id}`);
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent.trim())
+    .then(() => showToast('Mensaje copiado al portapapeles', 'success'))
+    .catch(() => showToast('No se pudo copiar', 'error'));
+}
+
+// ─── Stats ────────────────────────────────────────────────────────────────────
+function updateStats() {
+  const total = prospects.length;
+  const noWeb = prospects.filter(p => p.websiteStatusKey === 'sin-web').length;
+  const social = prospects.filter(p =>
+    p.websiteStatusKey === 'facebook' ||
+    p.websiteStatusKey === 'instagram'
+  ).length;
+  const prosCount = prospects.filter(p => p.websiteStatusKey !== 'tiene-web').length;
+
+  document.getElementById('stat-total').textContent     = total || '—';
+  document.getElementById('stat-prospects').textContent = total ? prosCount : '—';
+  document.getElementById('stat-noweb').textContent     = total ? noWeb : '—';
+  document.getElementById('stat-social').textContent    = total ? social : '—';
+}
+
+// ─── Toggle ───────────────────────────────────────────────────────────────────
+function toggleWebsites() {
+  showWebsites = !showWebsites;
+  const el = document.getElementById('toggle-web');
+  el.classList.toggle('on', showWebsites);
+  renderTable();
+}
+
+// ─── CSV Export ───────────────────────────────────────────────────────────────
+function exportCSV() {
+  const rows = getFilteredSorted();
+  if (rows.length === 0) {
+    showToast('No hay prospectos para exportar', 'error');
+    return;
+  }
+
+  const headers = ['nombre','categoria','direccion','telefono','calificacion','resenas',
+    'estado_web','sitio_web','maps_url','puntaje_ia','pitch_ia'];
+
+  const csvRows = [headers.join(',')];
+
+  rows.forEach(p => {
+    const vals = [
+      csvCell(p.name), csvCell(p.category), csvCell(p.address), csvCell(p.phone),
+      p.rating || '', p.reviews || '',
+      csvCell(p.websiteStatus), csvCell(p.website), csvCell(p.mapsUrl),
+      p.aiScore || '', csvCell(p.aiPitch || ''),
+    ];
+    csvRows.push(vals.join(','));
+  });
+
+  const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `prospectos_${Date.now()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast(`${rows.length} prospectos exportados`, 'success');
+}
+
+function csvCell(val) {
+  if (val == null) return '';
+  const str = String(val).replace(/"/g, '""');
+  return `"${str}"`;
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+function clearTable() {
+  document.getElementById('results-body').innerHTML = '';
+  document.getElementById('results-table').classList.add('hidden');
+  document.getElementById('empty-state').style.display = '';
+  document.getElementById('filter-count').textContent = '';
+}
+
+function setLoading(show, msg) {
+  const el = document.getElementById('loading-overlay');
+  el.classList.toggle('show', show);
+  if (msg) setLoadingStatus(msg);
+}
+
+function setLoadingStatus(msg) {
+  document.getElementById('loading-status').textContent = msg;
+}
+
+let toastTimer = null;
+function showToast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, 3000);
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+</script>
+</body>
+</html>
